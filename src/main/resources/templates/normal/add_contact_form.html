@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="normal/base::layout(~{::section})">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Add Contact</title>
+
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<section class="main-cont">
+    <div class="form-container">
+        <h2 th:text="${title}">Add Contact</h2>
+
+        <!-- Message Display -->
+        <div th:if="${message != null}" class="alert-message" th:switch="${message}">
+            <div th:case="'Contact saved successfully!'" class="alert-success">
+                <i class="fa fa-check-circle"></i>
+                <span th:text="${message}">Success!</span>
+            </div>
+            <div th:case="'File upload failed!'" class="alert-error">
+                <i class="fa fa-exclamation-circle"></i>
+                <span th:text="${message}">Error!</span>
+            </div>
+            <div th:case="*">
+                <i class="fa fa-info-circle"></i>
+                <span th:text="${message}">Info!</span>
+            </div>
+        </div>
+
+        <!-- Contact Form -->
+        <form class="contact-form"
+              th:action="@{/user/process-contact}"
+              th:object="${contact}"
+              method="post"
+              enctype="multipart/form-data">
+
+            <!-- Name -->
+            <div class="input-group">
+                <i class="fa fa-user-plus"></i>
+                <input type="text" th:field="*{name}" placeholder="Enter Name here" required>
+            </div>
+
+            <!-- Nickname -->
+            <div class="input-group">
+                <i class="fa fa-user"></i>
+                <input type="text" th:field="*{secondName}" placeholder="Enter Nick Name here">
+            </div>
+
+            <!-- Phone -->
+            <div class="input-group">
+                <i class="fa fa-phone"></i>
+                <input type="tel" th:field="*{phone}" placeholder="Enter Phone Number here" required>
+            </div>
+
+            <!-- Email -->
+            <div class="input-group">
+                <i class="fa fa-envelope"></i>
+                <input type="email" th:field="*{email}" placeholder="Enter Email here" required>
+            </div>
+
+            <!-- Work -->
+            <div class="input-group">
+                <i class="fa fa-briefcase"></i>
+                <input type="text" th:field="*{work}" placeholder="Enter Work here">
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label for="contactDescription">Description</label>
+                <div class="input-group">
+                    <i class="fa fa-align-left"></i>
+                    <textarea id="contactDescription"
+                              th:field="*{description}"
+                              placeholder="Enter Contact Description"></textarea>
+                </div>
+            </div>
+
+            <!-- File Upload -->
+            <div class="input-group file-upload">
+                <i class="fa fa-file"></i>
+                <input type="file" name="profileImage" accept="image/*">
+            </div>
+
+            <!-- Buttons -->
+            <button type="submit" class="btn primary">Save Contact</button>
+            <button type="reset" class="btn secondary">Reset</button>
+        </form>
+    </div>
+</section>
+</body>
+</html>

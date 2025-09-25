@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="base::layout(~{::section})">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <!-- External CSS -->
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+  <section class="login-section">
+    <div class="login-container">
+
+      <!-- Error message -->
+      <div th:if="${param.error}" class="alert-error" role="alert">
+        Invalid email or password. Please try again.
+      </div>
+
+      <!-- Logout success message -->
+      <div th:if="${param.logout}" class="alert-success" role="alert">
+        You have been logged out successfully.
+      </div>
+
+      <div class="login-card">
+        <h2 class="login-title">Login Here</h2>
+        
+        <!-- IMPORTANT: action should be /login (processing URL) -->
+        <form method="post" th:action="@{/dologin}" class="login-form">
+          <!-- Email -->
+          <div class="form-group">
+            <label for="username">Email</label>
+            <input type="email" id="username" name="username" placeholder="Enter your email" required autofocus>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+          </div>
+
+          <!-- Buttons -->
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Login</button>
+            <button type="reset" class="btn secondary">Reset</button>
+          </div>
+        </form>
+
+        <!-- Signup link -->
+        <p class="alt-link">
+          Don’t have an account? <a th:href="@{/signup}">Sign Up</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,796 @@
+<!-- Only the content for the section that gets replaced in your base layout -->
+<section>
+  <!-- Page Header -->
+  <div class="mb-6">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);">
+          <i class="fas fa-address-book" style="color: white; font-size: 1.25rem;"></i>
+        </div>
+        <div>
+          <h1 style="font-size: 1.875rem; font-weight: 700; color: #111827; margin: 0;" th:text="${title}">Show Contacts</h1>
+          <p style="color: #6b7280; font-size: 0.875rem; margin: 0.25rem 0 0 0;">Manage your contact directory</p>
+        </div>
+      </div>
+      <a th:href="@{/user/add-contact}" class="add-contact-btn">
+        <i class="fas fa-plus"></i>
+        Add Contact
+      </a>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div th:if="${message != null}" class="alert-success">
+    <i class="fas fa-check-circle" style="font-size: 1.25rem;"></i>
+    <span th:text="${message}"></span>
+  </div>
+  <div th:if="${error != null}" class="alert-error">
+    <i class="fas fa-exclamation-triangle" style="font-size: 1.25rem;"></i>
+    <span th:text="${error}"></span>
+  </div>
+
+  <!-- Contacts Table -->
+  <div th:if="${contacts != null and !contacts.isEmpty()}" class="contacts-card">
+    <!-- Card Header -->
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-table" style="color: #3b82f6; font-size: 1.125rem;"></i>
+        Contact Directory
+      </div>
+      <div class="card-stats">
+        <i class="fas fa-users" style="font-size: 0.875rem;"></i>
+        <span th:text="${totalElements}"></span> total contacts
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div style="overflow-x: auto;">
+      <table class="modern-table">
+        <thead>
+          <tr>
+            <th>Profile</th>
+            <th>Name</th>
+            <th>Nickname</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Work</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c, iter : ${contacts}" class="fade-in-up">
+            <!-- Profile -->
+            <td>
+              <div class="avatar-container">
+                <img th:src="@{'/uploads/' + ${c.image}}"
+                     th:alt="${c.name} + ' profile'"
+                     class="profile-avatar"
+                     onerror="handleImageError(this)" />
+                <div class="status-indicator"></div>
+              </div>
+            </td>
+            
+            <!-- Name -->
+            <td>
+              <div class="contact-name truncate" th:text="${c.name}">Name</div>
+              <div class="contact-email truncate" th:text="${c.phone}">Phone</div>
+            </td>
+            
+            <!-- Nickname -->
+            <td>
+              <span class="nickname-badge truncate" th:text="${c.secondName}">Nickname</span>
+            </td>
+            
+            <!-- Phone -->
+            <td>
+              <div class="contact-email truncate" th:text="${c.phone}">Phone</div>
+            </td>
+            
+            <!-- Email -->
+            <td>
+              <div class="contact-email truncate" th:text="${c.email}">Email</div>
+            </td>
+            
+            <!-- Work -->
+            <td>
+              <div class="contact-name truncate" th:text="${c.work}">Work</div>
+            </td>
+            
+            <!-- Description -->
+            <td>
+              <div class="contact-email line-clamp-2" style="max-width: 200px;" th:text="${c.description}">Description</div>
+            </td>
+            
+            <!-- Actions -->
+            <td>
+              <div class="action-buttons">
+                <a th:href="@{/user/contact/edit/{id}(id=${c.cId})}" class="action-btn edit-btn" title="Edit Contact">
+                  <i class="fas fa-edit"></i>
+                </a>
+                <button type="button"
+                        th:attr="data-id=${c.cId}, data-name=${c.name}"
+                        onclick="openDeleteModal(this)"
+                        class="action-btn delete-btn"
+                        title="Delete Contact">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+      <div class="pagination-info">
+        Showing <span th:text="${#lists.size(contacts)}"></span> of <span th:text="${totalElements}"></span> contacts
+      </div>
+      
+      <div class="pagination-nav">
+        <!-- Previous Button -->
+        <a th:if="${hasPrevious}"
+           th:href="@{/user/show-contacts/{page}(page=${currentPage - 1})}"
+           class="page-btn">
+          <i class="fas fa-chevron-left"></i>
+        </a>
+        <span th:unless="${hasPrevious}" class="page-btn disabled">
+          <i class="fas fa-chevron-left"></i>
+        </span>
+
+        <!-- Page Numbers -->
+        <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+          <a th:href="@{/user/show-contacts/{page}(page=${i})}"
+             th:class="${i == currentPage} ? 'page-btn active' : 'page-btn'"
+             th:text="${i + 1}">1</a>
+        </th:block>
+
+        <!-- Next Button -->
+        <a th:if="${hasNext}"
+           th:href="@{/user/show-contacts/{page}(page=${currentPage + 1})}"
+           class="page-btn">
+          <i class="fas fa-chevron-right"></i>
+        </a>
+        <span th:unless="${hasNext}" class="page-btn disabled">
+          <i class="fas fa-chevron-right"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Contacts -->
+  <div th:if="${contacts != null and contacts.isEmpty()}" class="empty-state">
+    <div style="max-width: 400px; margin: 0 auto;">
+      <div class="empty-icon">
+        <i class="fas fa-address-book"></i>
+      </div>
+      <h3 style="font-size: 1.5rem; font-weight: 600; color: #111827; margin-bottom: 1rem;">No contacts found</h3>
+      <p style="color: #6b7280; margin-bottom: 2rem; line-height: 1.6;" th:if="${user != null}">
+        Your contact directory is empty. Get started by adding your first contact.
+      </p>
+      <a th:href="@{/user/add-contact}" class="add-contact-btn">
+        <i class="fas fa-plus"></i>
+        Add Your First Contact
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="modal-header-content">
+        <h3>Delete Contact</h3>
+        <p>This action cannot be undone</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <p id="deleteMessage" class="modal-message">Are you sure you want to delete this contact?</p>
+    </div>
+    <div class="modal-actions">
+      <form id="deleteForm" method="post" style="flex: 1;">
+        <button type="submit" class="modal-btn confirm-btn">
+          <i class="fas fa-trash"></i>
+          Delete Contact
+        </button>
+      </form>
+      <button type="button" onclick="closeDeleteModal()" class="modal-btn cancel-btn">
+        <i class="fas fa-times"></i>
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function handleImageError(img) {
+    img.style.display = "none";
+    const parent = img.parentNode;
+    const defaultAvatar = document.createElement('div');
+    defaultAvatar.className = 'default-avatar';
+    defaultAvatar.innerHTML = '<i class="fas fa-user"></i>';
+    parent.appendChild(defaultAvatar);
+  }
+
+  function openDeleteModal(btn) {
+    const id = btn.getAttribute('data-id');
+    const name = btn.getAttribute('data-name') || 'this contact';
+    
+    document.getElementById('deleteMessage').innerText = `Are you sure you want to permanently delete "${name}"?`;
+    document.getElementById('deleteForm').setAttribute('action', `/user/contact/delete/${id}`);
+    
+    const modal = document.getElementById('deleteModal');
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDeleteModal() {
+    const modal = document.getElementById('deleteModal');
+    modal.classList.remove('show');
+    document.body.style.overflow = 'unset';
+  }
+
+  // Close modal on overlay click
+  document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('deleteModal');
+    if (modal) {
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeDeleteModal();
+        }
+      });
+
+      // Close modal on Escape key
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          closeDeleteModal();
+        }
+      });
+    }
+
+    // Disable pagination buttons when disabled
+    const disabledButtons = document.querySelectorAll('.page-btn.disabled');
+    disabledButtons.forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+      });
+    });
+
+    // Animate table rows
+    const rows = document.querySelectorAll('.modern-table tbody tr');
+    rows.forEach((row, index) => {
+      row.style.opacity = '0';
+      row.style.transform = 'translateY(10px)';
+      setTimeout(() => {
+        row.style.transition = 'all 0.3s ease-out';
+        row.style.opacity = '1';
+        row.style.transform = 'translateY(0)';
+      }, index * 75);
+    });
+  });
+</script>
+
+<style>
+  /* Modern Card-based Table Design */
+  .contacts-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e5e7eb;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+
+  .card-header {
+    background: #f9fafb;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .card-stats {
+    color: #6b7280;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .modern-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+  }
+
+  .modern-table thead tr {
+    background: transparent;
+  }
+
+  .modern-table thead th {
+    padding: 1rem 1.5rem;
+    text-align: left;
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+  }
+
+  .modern-table thead th:first-child {
+    padding-left: 2rem;
+  }
+
+  .modern-table thead th:last-child {
+    padding-right: 2rem;
+    text-align: right;
+  }
+
+  .modern-table tbody tr {
+    transition: background-color 0.2s ease-in-out;
+    border-bottom: 1px solid #f9fafb;
+  }
+
+  .modern-table tbody tr:hover {
+    background: #f9fafb;
+  }
+
+  .modern-table tbody td {
+    padding: 1rem 1.5rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f9fafb;
+  }
+
+  .modern-table tbody td:first-child {
+    padding-left: 2rem;
+  }
+
+  .modern-table tbody td:last-child {
+    padding-right: 2rem;
+    text-align: right;
+  }
+
+  /* Profile Avatar */
+  .avatar-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .profile-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+  }
+
+  .profile-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .default-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+    border: 3px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .status-indicator {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    background: #10b981;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Name and Email Styling */
+  .contact-name {
+    font-weight: 600;
+    color: #111827;
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .contact-email {
+    color: #6b7280;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .nickname-badge {
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* Action Buttons */
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  .action-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .edit-btn {
+    background: #3b82f6;
+    color: white;
+  }
+
+  .edit-btn:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  }
+
+  .delete-btn {
+    background: #ef4444;
+    color: white;
+  }
+
+  .delete-btn:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  }
+
+  /* Pagination */
+  .pagination-container {
+    background: #f9fafb;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .pagination-info {
+    color: #6b7280;
+    font-size: 0.875rem;
+  }
+
+  .pagination-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .page-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: white;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .page-btn:hover:not(.disabled) {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+    transform: translateY(-1px);
+  }
+
+  .page-btn.active {
+    background: #3b82f6;
+    border-color: #3b82f6;
+    color: white;
+  }
+
+  .page-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    color: #9ca3af;
+  }
+
+  /* Alerts */
+  .alert-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .alert-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* Empty State */
+  .empty-state {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    padding: 4rem 2rem;
+    text-align: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+
+  .empty-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 2rem;
+    color: #6b7280;
+    font-size: 2rem;
+  }
+
+  .add-contact-btn {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    margin-top: 1rem;
+  }
+
+  .add-contact-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  }
+
+  /* Modal Styles */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal-content {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    max-width: 450px;
+    transform: translateY(-20px) scale(0.95);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modal-overlay.show .modal-content {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+    gap: 1rem;
+  }
+
+  .modal-icon {
+    width: 56px;
+    height: 56px;
+    background: #fef2f2;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ef4444;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+  }
+
+  .modal-header-content h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 0.25rem 0;
+  }
+
+  .modal-header-content p {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin: 0;
+  }
+
+  .modal-body {
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .modal-message {
+    color: #374151;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .modal-btn {
+    flex: 1;
+    padding: 0.875rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .confirm-btn {
+    background: #ef4444;
+    color: white;
+  }
+
+  .confirm-btn:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+  }
+
+  .cancel-btn {
+    background: #f9fafb;
+    color: #374151;
+    border: 1px solid #d1d5db;
+  }
+
+  .cancel-btn:hover {
+    background: #f3f4f6;
+    transform: translateY(-1px);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .card-header,
+    .pagination-container {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+    
+    .modern-table thead th,
+    .modern-table tbody td {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+    
+    .modern-table tbody td:first-child {
+      padding-left: 1.5rem;
+    }
+    
+    .modern-table tbody td:last-child {
+      padding-right: 1.5rem;
+    }
+    
+    .action-buttons {
+      gap: 0.25rem;
+    }
+    
+    .action-btn {
+      width: 36px;
+      height: 36px;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Text truncation */
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Loading animation */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .fade-in-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
